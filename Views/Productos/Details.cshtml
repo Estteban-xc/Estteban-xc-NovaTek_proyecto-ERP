@@ -1,0 +1,112 @@
+@model ERP_UMB.Models.Producto
+@{
+    ViewData["Title"] = $"Detalle — {Model.Modelo}";
+}
+
+<div class="row g-4">
+    <!-- Info del producto -->
+    <div class="col-lg-5">
+        <div class="card stat-card p-4 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-phone me-2 text-primary"></i>Información del producto</h6>
+            <table class="table table-borderless table-sm mb-0">
+                <tr><th class="text-muted small w-40">Modelo</th><td class="fw-semibold">@Model.Modelo</td></tr>
+                <tr><th class="text-muted small">Capacidad</th><td>@(Model.Capacidad ?? "—")</td></tr>
+                <tr><th class="text-muted small">Color</th><td>@(Model.Color ?? "—")</td></tr>
+                <tr><th class="text-muted small">IMEI</th><td><code>@Model.IMEI</code></td></tr>
+                <tr><th class="text-muted small">Precio</th><td>$@Model.Precio.ToString("N0")</td></tr>
+                <tr><th class="text-muted small">Proveedor</th><td>@(Model.Proveedor?.RazonSocial ?? "—")</td></tr>
+                <tr><th class="text-muted small">Registro</th><td>@Model.FechaRegistro.ToString("dd/MM/yyyy HH:mm")</td></tr>
+            </table>
+
+            <hr />
+            <div class="text-center">
+                <div class="fs-1 fw-bold @(Model.Stock == 0 ? "text-danger" : Model.Stock <= 3 ? "text-warning" : "text-success")">
+                    @Model.Stock
+                </div>
+                <span class="badge bg-@Model.ClaseEstado fs-6 px-3">@Model.EstadoStock</span>
+                <div class="text-muted small mt-1">unidades disponibles</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registrar movimiento de stock -->
+    <div class="col-lg-7">
+        <div class="card stat-card p-4 mb-4">
+            <h6 class="fw-bold mb-3">
+                <i class="bi bi-arrow-left-right me-2 text-success"></i>Registrar movimiento de stock
+            </h6>
+            <p class="text-muted small">El stock se actualiza automáticamente después de cada entrada o salida.</p>
+
+            <form asp-action="RegistrarMovimiento" method="post">
+                <input type="hidden" name="productoId" value="@Model.Id" />
+                <div class="row g-3">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Tipo de movimiento</label>
+                        <div class="d-flex gap-2">
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="tipo" id="entrada" value="ENTRADA" checked />
+                                <label class="form-check-label text-success fw-semibold" for="entrada">
+                                    <i class="bi bi-arrow-down-circle"></i> Entrada
+                                </label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="tipo" id="salida" value="SALIDA" />
+                                <label class="form-check-label text-danger fw-semibold" for="salida">
+                                    <i class="bi bi-arrow-up-circle"></i> Salida
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Cantidad</label>
+                        <input type="number" name="cantidad" class="form-control" min="1" value="1" required />
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Motivo (opcional)</label>
+                        <input type="text" name="motivo" class="form-control" placeholder="ej. Venta al cliente, Compra a proveedor..." />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success mt-3">
+                    <i class="bi bi-check-circle me-1"></i>Registrar movimiento
+                </button>
+            </form>
+        </div>
+
+        <!-- Historial de movimientos -->
+        <div class="card stat-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-clock-history me-2"></i>Últimos movimientos</h6>
+            @if (!Model.Movimientos.Any())
+            {
+                <p class="text-muted small">Aún no hay movimientos registrados para este producto.</p>
+            }
+            else
+            {
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light">
+                        <tr><th>Fecha</th><th>Tipo</th><th>Cantidad</th><th>Motivo</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Movimientos)
+                        {
+                            <tr>
+                                <td class="small text-muted">@m.Fecha.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>
+                                    <span class="badge bg-@(m.Tipo == "ENTRADA" ? "success" : "danger")">
+                                        @(m.Tipo == "ENTRADA" ? "↓ ENTRADA" : "↑ SALIDA")
+                                    </span>
+                                </td>
+                                <td class="fw-bold">@m.Cantidad</td>
+                                <td class="small">@(m.Motivo ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="mt-3 d-flex gap-2">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver al inventario</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning"><i class="bi bi-pencil me-1"></i>Editar producto</a>
+</div>

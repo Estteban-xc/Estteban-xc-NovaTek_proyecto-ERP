@@ -1,0 +1,48 @@
+@model ERP_UMB.Models.Proveedor
+@{ ViewData["Title"] = $"Detalle — {Model.RazonSocial}"; }
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card stat-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-building me-2 text-info"></i>Información del proveedor</h6>
+            <table class="table table-borderless table-sm">
+                <tr><th class="text-muted small">Razón Social</th><td class="fw-semibold">@Model.RazonSocial</td></tr>
+                <tr><th class="text-muted small">NIT</th><td><code>@Model.NIT</code></td></tr>
+                <tr><th class="text-muted small">Contacto</th><td>@(Model.Contacto ?? "—")</td></tr>
+                <tr><th class="text-muted small">Teléfono</th><td>@(Model.Telefono ?? "—")</td></tr>
+                <tr><th class="text-muted small">Correo</th><td>@(Model.Correo ?? "—")</td></tr>
+                <tr><th class="text-muted small">Estado</th>
+                    <td><span class="badge bg-@Model.ClaseEstado">@Model.EstadoTexto</span></td></tr>
+                <tr><th class="text-muted small">Registro</th><td>@Model.FechaRegistro.ToString("dd/MM/yyyy")</td></tr>
+            </table>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card stat-card p-4">
+            <h6 class="fw-bold mb-3"><i class="bi bi-phone me-2"></i>Productos de este proveedor (@Model.Productos.Count)</h6>
+            @if (!Model.Productos.Any())
+            {
+                <p class="text-muted small">No hay productos asociados a este proveedor.</p>
+            }
+            else
+            {
+                <table class="table table-sm table-hover">
+                    <thead class="table-light"><tr><th>Modelo</th><th>IMEI</th><th class="text-center">Stock</th></tr></thead>
+                    <tbody>
+                        @foreach (var p in Model.Productos)
+                        {
+                            <tr>
+                                <td>@p.Modelo</td>
+                                <td><code class="small">@p.IMEI</code></td>
+                                <td class="text-center">@p.Stock</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>
+<div class="mt-3 d-flex gap-2">
+    <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Volver</a>
+    <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-warning"><i class="bi bi-pencil me-1"></i>Editar</a>
+</div>

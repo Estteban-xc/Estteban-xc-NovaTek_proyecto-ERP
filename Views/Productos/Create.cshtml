@@ -1,0 +1,99 @@
+@model ERP_UMB.Models.Producto
+@{
+    ViewData["Title"] = "Registrar Producto con IMEI";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card stat-card p-4">
+            <h5 class="fw-bold mb-1"><i class="bi bi-phone-fill me-2 text-primary"></i>Registrar nuevo producto</h5>
+            <p class="text-muted small mb-4">Todos los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
+
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Modelo" class="form-label fw-semibold">Modelo <span class="text-danger">*</span></label>
+                        <input asp-for="Modelo" class="form-control" placeholder="ej. Samsung Galaxy S24" />
+                        <span asp-validation-for="Modelo" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Capacidad" class="form-label fw-semibold">Capacidad</label>
+                        <input asp-for="Capacidad" class="form-control" placeholder="ej. 256GB" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Color" class="form-label fw-semibold">Color</label>
+                        <input asp-for="Color" class="form-control" placeholder="ej. Negro" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Precio" class="form-label fw-semibold">Precio <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Precio" class="form-control" placeholder="0.00" />
+                        </div>
+                        <span asp-validation-for="Precio" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Stock" class="form-label fw-semibold">Stock inicial</label>
+                        <input asp-for="Stock" class="form-control" type="number" min="0" />
+                        <span asp-validation-for="Stock" class="text-danger small"></span>
+                    </div>
+
+                    <!-- IMEI — campo crítico -->
+                    <div class="col-12">
+                        <label asp-for="IMEI" class="form-label fw-semibold">
+                            Número IMEI <span class="text-danger">*</span>
+                            <span class="badge bg-info ms-1" data-bs-toggle="tooltip"
+                                  title="Marca *#06# en el teléfono para obtener el IMEI">
+                                <i class="bi bi-question-circle"></i> ¿Cómo obtener el IMEI?
+                            </span>
+                        </label>
+                        <input asp-for="IMEI" class="form-control font-monospace"
+                               placeholder="15 dígitos — ej. 357891234567890"
+                               maxlength="20" id="imeiInput" />
+                        <div class="form-text">
+                            <i class="bi bi-info-circle me-1"></i>
+                            El IMEI es único por dispositivo. El sistema no permite registrar dos productos con el mismo IMEI.
+                        </div>
+                        <span asp-validation-for="IMEI" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ProveedorId" class="form-label fw-semibold">Proveedor</label>
+                        <select asp-for="ProveedorId" asp-items="ViewBag.ProveedorId" class="form-select">
+                            <option value="">— Sin proveedor —</option>
+                        </select>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+                <div class="d-flex gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="bi bi-save me-1"></i>Guardar producto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Activar tooltips
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+            .forEach(el => new bootstrap.Tooltip(el));
+
+        // Indicador visual de longitud del IMEI
+        const imei = document.getElementById('imeiInput');
+        imei?.addEventListener('input', () => {
+            const len = imei.value.replace(/\D/g, '').length;
+            imei.classList.toggle('is-valid', len >= 15);
+            imei.classList.toggle('is-invalid', len > 0 && len < 15);
+        });
+    </script>
+}

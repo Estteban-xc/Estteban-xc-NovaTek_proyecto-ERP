@@ -1,0 +1,125 @@
+@model IEnumerable<ERP_UMB.Models.Producto>
+@{
+    ViewData["Title"] = "Inventario — Stock en Tiempo Real";
+}
+
+<!-- Resumen de stock -->
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 text-center border-start border-4 border-primary">
+            <div class="fs-3 fw-bold text-primary">@ViewBag.TotalProductos</div>
+            <div class="text-muted small">Total productos</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 text-center border-start border-4 border-success">
+            <div class="fs-3 fw-bold text-success">@ViewBag.StockTotal</div>
+            <div class="text-muted small">Unidades totales</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 text-center border-start border-4 border-warning">
+            <div class="fs-3 fw-bold text-warning">@ViewBag.TotalBajos</div>
+            <div class="text-muted small">Stock bajo (≤ 3)</div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card p-3 text-center border-start border-4 border-danger">
+            <div class="fs-3 fw-bold text-danger">@ViewBag.TotalAgotados</div>
+            <div class="text-muted small">Agotados</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filtros -->
+<div class="card stat-card p-3 mb-4">
+    <form method="get" asp-action="Index" class="row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label small fw-semibold">Buscar por modelo</label>
+            <input type="text" name="modelo" value="@ViewBag.FiltroModelo" class="form-control" placeholder="ej. Samsung, iPhone..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Color</label>
+            <input type="text" name="color" value="@ViewBag.FiltroColor" class="form-control" placeholder="ej. Negro..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small fw-semibold">Estado de stock</label>
+            <select name="estado" class="form-select">
+                <option value="">Todos</option>
+                <option value="Disponible" selected="@(ViewBag.FiltroEstado == "Disponible")">Disponible</option>
+                <option value="Stock Bajo" selected="@(ViewBag.FiltroEstado == "Stock Bajo")">Stock Bajo</option>
+                <option value="Agotado"    selected="@(ViewBag.FiltroEstado == "Agotado")">Agotado</option>
+            </select>
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel"></i> Filtrar</button>
+            <a asp-action="Index" class="btn btn-outline-secondary"><i class="bi bi-x"></i></a>
+        </div>
+    </form>
+</div>
+
+<!-- Tabla de inventario -->
+<div class="card stat-card">
+    <div class="d-flex align-items-center justify-content-between p-3 border-bottom">
+        <h6 class="mb-0 fw-semibold"><i class="bi bi-table me-2"></i>Inventario de Productos</h6>
+        <a asp-action="Create" class="btn btn-sm btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>Registrar producto
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Modelo</th>
+                    <th>Capacidad</th>
+                    <th>Color</th>
+                    <th>IMEI</th>
+                    <th class="text-center">Stock</th>
+                    <th>Estado</th>
+                    <th>Proveedor</th>
+                    <th>Precio</th>
+                    <th class="text-center">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@p.Modelo</td>
+                        <td>@(p.Capacidad ?? "—")</td>
+                        <td>@(p.Color ?? "—")</td>
+                        <td><code class="text-muted small">@p.IMEI</code></td>
+                        <td class="text-center fw-bold @(p.Stock == 0 ? "text-danger" : p.Stock <= 3 ? "text-warning" : "")">
+                            @p.Stock
+                        </td>
+                        <td>
+                            <span class="badge bg-@p.ClaseEstado">@p.EstadoStock</span>
+                        </td>
+                        <td class="small text-muted">@(p.Proveedor?.RazonSocial ?? "—")</td>
+                        <td>$@p.Precio.ToString("N0")</td>
+                        <td class="text-center">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary" title="Ver detalle y registrar movimiento">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-warning" title="Editar">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger" title="Eliminar">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                }
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                            No se encontraron productos con los filtros aplicados.
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

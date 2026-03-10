@@ -1,0 +1,63 @@
+@model ERP_UMB.Models.Producto
+@{
+    ViewData["Title"] = "Editar Producto";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card stat-card p-4">
+            <h5 class="fw-bold mb-4"><i class="bi bi-pencil me-2 text-warning"></i>Editar producto</h5>
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="FechaRegistro" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label asp-for="Modelo" class="form-label fw-semibold">Modelo *</label>
+                        <input asp-for="Modelo" class="form-control" />
+                        <span asp-validation-for="Modelo" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Capacidad" class="form-label fw-semibold">Capacidad</label>
+                        <input asp-for="Capacidad" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Color" class="form-label fw-semibold">Color</label>
+                        <input asp-for="Color" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Precio" class="form-label fw-semibold">Precio *</label>
+                        <div class="input-group">
+                            <span class="input-group-text">$</span>
+                            <input asp-for="Precio" class="form-control" />
+                        </div>
+                        <span asp-validation-for="Precio" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-4">
+                        <label asp-for="Stock" class="form-label fw-semibold">Stock</label>
+                        <input asp-for="Stock" class="form-control" type="number" min="0" />
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="IMEI" class="form-label fw-semibold">IMEI *</label>
+                        <input asp-for="IMEI" class="form-control font-monospace" />
+                        <span asp-validation-for="IMEI" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="ProveedorId" class="form-label fw-semibold">Proveedor</label>
+                        <select asp-for="ProveedorId" asp-items="ViewBag.ProveedorId" class="form-select">
+                            <option value="">— Sin proveedor —</option>
+                        </select>
+                    </div>
+                </div>
+                <hr class="my-4" />
+                <div class="d-flex gap-2 justify-content-end">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-warning px-4">
+                        <i class="bi bi-save me-1"></i>Guardar cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

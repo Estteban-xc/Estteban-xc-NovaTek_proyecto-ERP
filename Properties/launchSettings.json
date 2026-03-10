@@ -1,0 +1,12 @@
+{
+  "profiles": {
+    "ERP_UMB": {
+      "commandName": "Project",
+      "launchBrowser": true,
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      },
+      "applicationUrl": "https://localhost:62132;http://localhost:62133"
+    }
+  }
+}
